@@ -211,7 +211,7 @@ dialog::backdrop{background:rgba(8,14,13,.55)}
       <li><a href="#contact">Contact</a></li>
       <li><a href="https://labour-codes-by-vivek.github.io/" target="_blank" rel="noopener">Labour Codes ↗</a></li>
     </ul>
-    <a class="btn btn-primary" href="Vivek_Chavan_CV.pdf" target="_blank" rel="noopener">CV (PDF)</a>
+    <a class="btn btn-primary" href="Vivek_Chavan_CV.pdf" target="_blank" rel="noopener" data-goatcounter-click="cv-pdf" data-goatcounter-title="CV opened">CV (PDF)</a>
   </div>
 </header>
 
@@ -329,7 +329,7 @@ dialog::backdrop{background:rgba(8,14,13,.55)}
       <div class="lines">
         <div class="line"><span id="em">vivek14chavan@gmail.com</span><button class="copy" type="button" data-copy="em">Copy</button></div>
         <div class="line"><span id="ph">+91 73500 77163</span><button class="copy" type="button" data-copy="ph">Copy</button></div>
-        <a class="btn btn-ghost" href="Vivek_Chavan_CV.pdf" target="_blank" rel="noopener">Open CV (PDF)</a>
+        <a class="btn btn-ghost" href="Vivek_Chavan_CV.pdf" target="_blank" rel="noopener" data-goatcounter-click="cv-pdf" data-goatcounter-title="CV opened">Open CV (PDF)</a>
       </div>
     </div>
   </section>
@@ -467,8 +467,11 @@ document.getElementById("grid").innerHTML = P.map(p => `
   </button>`).join("");
 
 const dlg = document.getElementById("dlg"), box = document.getElementById("dlg-content");
+function gc(path,title){ try{ if(window.goatcounter && goatcounter.count) goatcounter.count({path:path, title:title, event:true}); }catch(e){} }
+let curP = null, playedP = null;
 function openProject(id){
   const p = P.find(x => x.id === id); if(!p) return;
+  if(curP !== id){ curP = id; gc("project/"+id, "Opened: "+p.title); }
   const video = p.video
     ? `<div class="video"><video src="${esc(p.video)}" controls playsinline preload="metadata"></video></div>`
     : `<div class="video"><div><div class="play"></div><b>Walkthrough video coming soon</b><br><span>Recorded on sample data</span></div></div>`;
@@ -494,7 +497,9 @@ function openProject(id){
 function route(){ const h = location.hash.slice(1); if(P.some(p=>p.id===h)) openProject(h); else if(dlg.open) dlg.close(); }
 document.getElementById("grid").addEventListener("click", e => { const c = e.target.closest(".card"); if(c){ location.hash = c.dataset.id; openProject(c.dataset.id); } });
 dlg.addEventListener("click", e => { if(e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
-dlg.addEventListener("close", () => { if(P.some(p=>"#"+p.id===location.hash)) history.replaceState(null,"",location.pathname + location.search + "#work"); });
+dlg.addEventListener("close", () => { curP = null; playedP = null; if(P.some(p=>"#"+p.id===location.hash)) history.replaceState(null,"",location.pathname + location.search + "#work"); });
+box.addEventListener("play", () => { if(curP && playedP !== curP){ playedP = curP; const p = P.find(x=>x.id===curP); gc("video/"+curP, "Played video: "+(p?p.title:curP)); } }, true);
+box.addEventListener("click", e => { const a = e.target.closest("a[href^='http']"); if(a) gc("outbound/"+a.hostname, "Visited: "+a.hostname); });
 window.addEventListener("hashchange", route); route();
 
 document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => {
@@ -504,5 +509,6 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
   try { navigator.clipboard.writeText(txt).then(done, fallback); } catch(_) { fallback(); }
 }));
 </script>
+<script data-goatcounter="https://vivekportfolio.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
